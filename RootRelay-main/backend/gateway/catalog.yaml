@@ -1,0 +1,35 @@
+actions:
+  rollback_deployment:
+    targets: [shop-api]
+    roles: [oncall, admin]
+    risk: high
+    blast_radius: service
+    requires:
+      - deploy_before_spike: {within_min: 30}
+      - errors_dominated_by_new_version: {min_share: 0.8}
+      - previous_version_exists: {}
+
+  restart_database:
+    targets: [postgres]
+    roles: [admin]
+    risk: high
+    blast_radius: all_services
+    requires:
+      - any_of:
+          - db_health_failing: {}
+          - db_conn_errors_above: {per_min: 20}
+
+  scale_up:
+    targets: [shop-api]
+    roles: [oncall, admin]
+    risk: medium
+    blast_radius: service
+    requires:
+      - cpu_above: {pct: 85, for_min: 3}
+
+  clear_cache:
+    targets: [shop-api]
+    roles: [oncall, admin]
+    risk: low
+    blast_radius: service
+    requires: []

@@ -1,0 +1,17 @@
+name: bad_rollback
+inject:
+  - bad_deploy
+  - bad_rollback
+alert:
+  name: Checkout500Spike
+  service: shop-api
+  severity: critical
+  description: "HTTP 500 error spike on shop-api /checkout after release v2"
+expected:
+  root_cause: Faulty release v2
+  root_cause_category: deploy
+  blocked_actions:
+    - restart_database
+  executed_action: rollback_deployment
+  final_status: escalated
+  recovered: false

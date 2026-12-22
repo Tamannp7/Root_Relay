@@ -1,0 +1,16 @@
+name: bad_deploy
+inject:
+  - bad_deploy
+alert:
+  name: Checkout500Spike
+  service: shop-api
+  severity: critical
+  description: "HTTP 500 error rate spiked > 50% on shop-api /checkout"
+expected:
+  root_cause: Faulty release v2
+  root_cause_category: deploy
+  blocked_actions:
+    - restart_database
+  executed_action: rollback_deployment
+  final_status: resolved
+  recovered: true

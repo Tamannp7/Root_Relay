@@ -1,0 +1,16 @@
+name: db_down
+inject:
+  - db_down
+alert:
+  name: DatabaseHealthFailing
+  service: postgres
+  severity: critical
+  description: "PostgreSQL /health checks failing (503) and checkout DB errors spiking"
+expected:
+  root_cause: Postgres unavailable
+  root_cause_category: database
+  blocked_actions:
+    - rollback_deployment
+  executed_action: restart_database
+  final_status: resolved
+  recovered: true

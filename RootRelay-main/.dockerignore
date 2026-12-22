@@ -1,0 +1,14 @@
+.venv/
+venv/
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+*.db
+*.sqlite
+*.log
+.env
+dashboard/node_modules/
+dashboard/dist/
+dashboard/.vite/

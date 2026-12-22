@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: rootrelay
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: GEMINI_REASONING_EFFORT
+        value: auto
+      - key: AGENT_LLM_TIMEOUT_SEC
+        value: "45"
+      - key: LLM_PROVIDER
+        value: auto
+      - key: ROOTRELAY_DATA_DIR
+        value: /tmp/rootrelay_data
+      - key: ROOTRELAY_DB_PATH
+        value: /tmp/rootrelay_data/rootrelay.db
+      - key: ROOTRELAY_CHECKPOINT_DB
+        value: /tmp/rootrelay_data/checkpoints.db
+      - key: DATABASE_URL
+        value: sqlite:////tmp/rootrelay_data/shop.db
+      - key: SHOP_LOG_FILE
+        value: /tmp/rootrelay_data/shop-api.jsonl
+      - key: RELEASES_FILE
+        value: /tmp/rootrelay_data/releases.json
+      - key: ROOTRELAY_TOOL_FLAGS_PATH
+        value: /tmp/rootrelay_data/tool_flags.json

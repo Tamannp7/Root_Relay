@@ -1,0 +1,16 @@
+name: cpu_spike
+inject:
+  - cpu_spike
+alert:
+  name: HighCPUSaturation
+  service: shop-api
+  severity: warning
+  description: "Sustained CPU > 90% and elevated p95 latency on shop-api"
+expected:
+  root_cause: Resource exhaustion
+  root_cause_category: cpu
+  blocked_actions:
+    - rollback_deployment
+  executed_action: scale_up
+  final_status: resolved
+  recovered: true

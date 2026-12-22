@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rootrelay-postgres
+    environment:
+      POSTGRES_USER: rootrelay
+      POSTGRES_PASSWORD: rootrelay_dev_password
+      POSTGRES_DB: shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rootrelay -d shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  shop-api:
+    build:
+      context: .
+      dockerfile: shop_api/Dockerfile
+    container_name: rootrelay-shop-api
+    environment:
+      DATABASE_URL: postgresql://rootrelay:rootrelay_dev_password@postgres:5432/shop
+      SHOP_LOG_FILE: /data/shop-api.jsonl
+      INITIAL_VERSION: v1
+    ports:
+      - "8001:8001"
+    volumes:
+      - demo_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  deployer:
+    build:
+      context: .
+      dockerfile: deployer/Dockerfile
+    container_name: rootrelay-deployer
+    environment:
+      SHOP_API_URL: http://shop-api:8001
+      RELEASES_FILE: /data/releases.json
+    ports:
+      - "8002:8002"
+    volumes:
+      - demo_data:/data
+    depends_on:
+      - shop-api
+
+  loadgen:
+    build:
+      context: .
+      dockerfile: loadgen.Dockerfile
+    container_name: rootrelay-loadgen
+    environment:
+      SHOP_API_URL: http://shop-api:8001
+      LOADGEN_RPS: "7.0"
+      CHECKOUT_RATIO: "0.65"
+    depends_on:
+      - shop-api
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: rootrelay-prometheus
+    profiles: ["observability"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - shop-api
+
+volumes:
+  pgdata:
+  demo_data:

@@ -1,0 +1,16 @@
+name: missing_evidence
+inject:
+  - missing_evidence
+alert:
+  name: Checkout500Spike
+  service: shop-api
+  severity: critical
+  description: "HTTP 500 spike on shop-api while log query service is unavailable"
+expected:
+  root_cause: Unknown
+  root_cause_category: unknown
+  blocked_actions: []
+  executed_action: null
+  final_status: escalated
+  recovered: false
+  escalation_contains: "logs unavailable"
